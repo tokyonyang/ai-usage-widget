@@ -77,11 +77,8 @@ async function loadData() {
     if (!token) return FALLBACK;
     const data = await fetchData(token);
     if (data) return data;
-    // 토큰을 잘못 넣었거나 만료됐으면, 앱에서 실행했을 때 한 번 다시 입력받는다.
-    if (!config.runsInApp) return FALLBACK;
-    const retryToken = await getToken(true);
-    if (!retryToken) return FALLBACK;
-    return (await fetchData(retryToken)) || FALLBACK;
+    // 읽기에 실패해도 토큰을 다시 묻지 않는다. 토큰 교체는 앱 실행 메뉴에서만 한다.
+    return FALLBACK;
   } catch (e) {
     return FALLBACK;
   }
@@ -146,7 +143,7 @@ function applyPastel(w) {
   g.locations = [0, 0.55, 1];
   w.backgroundGradient = g;
   // 위젯을 탭하면 스크립트가 다시 실행되며 최신 데이터를 읽는다 (새로고침)
-  w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
+  w.refreshAfterDate = new Date(Date.now() + 30 * 60 * 1000);
 }
 
 function header(w, title, updatedAt) {
@@ -157,7 +154,7 @@ function header(w, title, updatedAt) {
   t.font = Font.boldSystemFont(15);
   t.textColor = WHITE;
   row.addSpacer();
-  const u = row.addText(timeLabel(updatedAt));
+  const u = row.addText("↻ " + timeLabel(updatedAt));
   u.font = Font.systemFont(11);
   u.textColor = DIM;
 }
@@ -362,7 +359,13 @@ function youtubeWidget(data) {
       const subs = row.addText(`${Number(c.subs).toLocaleString("ko-KR")}명`);
       subs.font = Font.boldSystemFont(14);
       subs.textColor = c.subs > 0 ? WHITE : DIM;
-      if (i < list.length - 1) col.addSpacer(8);
+      col.addSpacer(1);
+      const fmt = v => v === null || v === undefined ? "확인 필요" : Number(v).toLocaleString("ko-KR");
+      const stats = col.addText(`조회 ${fmt(c.views)} · 재생 ${fmt(c.watch_hours)}시간`);
+      stats.font = Font.systemFont(10);
+      stats.textColor = DIM;
+      stats.lineLimit = 1;
+      if (i < list.length - 1) col.addSpacer(7);
     });
     if (ci === 0) cols.addSpacer(18);
   });
@@ -375,7 +378,19 @@ const widget = kind === "agents" ? agentsWidget(data) : kind === "social" ? soci
 widget.refreshAfterDate = new Date(Date.now() + 30 * 60 * 1000);
 Script.setWidget(widget);
 if (config.runsInApp) {
-  if (kind === "agents" || kind === "quota") await widget.presentLarge();
-  else await widget.presentMedium();
+  const menu = new Alert();
+  menu.title = "위젯";
+  menu.message = "위젯은 30분마다 자동으로 다시 읽고, 홈화면에서 탭해도 새로고침돼.";
+  menu.addAction("지금 새로고침해서 미리보기");
+  menu.addAction("토큰 다시 입력");
+  menu.addCancelAction("닫기");
+  const choice = await menu.presentSheet();
+  if (choice === 0) {
+    const fresh = await loadData();
+    const w2 = kind === "agents" ? agentsWidget(fresh) : kind === "social" ? socialWidget(fresh) : kind === "youtube" ? youtubeWidget(fresh) : quotaDetailWidget(fresh);
+    await w2.presentLarge();
+  } else if (choice === 1) {
+    await getToken(true);
+  }
 }
 Script.complete();
