@@ -57,12 +57,12 @@
     {
       "name": "피클 1",
       "icon": "P",
-      "remaining": 55,
+      "remaining": 0,
       "reset": "새벽 4시 리셋",
       "color": "#f2c94c",
-      "used": 45,
+      "used": 100,
       "lines": [
-        "일일 45% 사용",
+        "일일 100% 사용",
         "한도 2배 ~12/16"
       ],
       "reset_text": "매일 새벽 4시 리셋"
