@@ -1,5 +1,5 @@
 // AI 남은 한도 + 소셜 위젯 (Scriptable)
-// 위젯 파라미터: quota = AI 한도, youtube = 유튜브 채널, social = 스레드·인스타
+// 위젯 파라미터: quota = AI 한도, agents = AI 작업 현황, youtube = 유튜브 채널, social = 스레드·인스타
 // 비공개 GitHub 저장소의 data.json을 읽는다.
 // 토큰은 Scriptable 키체인에만 저장되고, 처음 앱에서 실행할 때 한 번 입력한다.
 const REPO = "tokyonyang/ai-usage-widget";
@@ -251,6 +251,39 @@ function quotaDetailWidget(data) {
   return w;
 }
 
+function agentsWidget(data) {
+  const w = new ListWidget();
+  w.backgroundColor = BG;
+  w.setPadding(16, 18, 14, 18);
+  header(w, "AI 작업 현황", data.updated_at);
+  (data.agents || []).forEach(a => {
+    w.addSpacer(12);
+    const row = w.addStack();
+    row.layoutHorizontally();
+    row.topAlignContent();
+    const dot = row.addText("● ");
+    dot.font = Font.systemFont(12);
+    dot.textColor = a.status === "작업 중" ? new Color("#2ecc71") : FAINT;
+    const name = row.addText(a.name);
+    name.font = Font.boldSystemFont(15);
+    name.textColor = WHITE;
+    row.addSpacer(6);
+    const st = row.addText(a.status);
+    st.font = Font.systemFont(12);
+    st.textColor = a.status === "작업 중" ? new Color("#2ecc71") : DIM;
+    row.addSpacer();
+    const up = row.addText(a.updated || "");
+    up.font = Font.systemFont(11);
+    up.textColor = FAINT;
+    w.addSpacer(2);
+    const focus = w.addText(a.focus || "");
+    focus.font = Font.systemFont(13);
+    focus.textColor = DIM;
+    focus.lineLimit = 2;
+  });
+  return w;
+}
+
 function socialColumn(parent, title, s) {
   const col = parent.addStack();
   col.layoutVertically();
@@ -329,7 +362,7 @@ function youtubeWidget(data) {
 
 const data = await loadData();
 const kind = (args.widgetParameter || "quota").trim().toLowerCase();
-const widget = kind === "social" ? socialWidget(data) : kind === "youtube" ? youtubeWidget(data) : (config.widgetFamily === "large" ? quotaDetailWidget(data) : quotaWidget(data));
+const widget = kind === "agents" ? agentsWidget(data) : kind === "social" ? socialWidget(data) : kind === "youtube" ? youtubeWidget(data) : (config.widgetFamily === "large" ? quotaDetailWidget(data) : quotaWidget(data));
 widget.refreshAfterDate = new Date(Date.now() + 30 * 60 * 1000);
 Script.setWidget(widget);
 if (config.runsInApp) {
