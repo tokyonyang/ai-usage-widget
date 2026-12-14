@@ -3,13 +3,13 @@
     {
       "name": "뮤즈",
       "icon": "M",
-      "remaining": 61,
+      "remaining": 60,
       "reset": "D-1 리셋",
       "reset_date": "2026-12-15",
       "color": "#8b7bff",
-      "used": 39,
+      "used": 40,
       "lines": [
-        "주간 39% 사용"
+        "주간 40% 사용"
       ],
       "reset_text": "리셋 12/15 오전 9:15"
     },
@@ -95,55 +95,71 @@
     },
     "username": "hoho__0907"
   },
-  "updated_at": "2026-12-14T15:50:29+09:00",
+  "updated_at": "2026-12-14T16:31:32+09:00",
   "youtube": [
     {
       "name": "썰도둑",
       "handle": "",
       "subs": 8,
-      "note": "메인"
+      "note": "메인",
+      "views": null,
+      "watch_hours": null
     },
     {
       "name": "아빠표 일본어",
       "handle": "@appa.nihongo",
       "subs": 2,
-      "note": ""
+      "note": "",
+      "views": null,
+      "watch_hours": null
     },
     {
       "name": "오티티라노",
       "handle": "",
       "subs": 2,
-      "note": ""
+      "note": "",
+      "views": null,
+      "watch_hours": null
     },
     {
       "name": "온플",
       "handle": "@onplkr",
       "subs": 1,
-      "note": "ASMR"
+      "note": "ASMR",
+      "views": null,
+      "watch_hours": null
     },
     {
       "name": "아이체험로그",
       "handle": "@childlog_kr",
       "subs": 0,
-      "note": ""
+      "note": "",
+      "views": null,
+      "watch_hours": null
     },
     {
       "name": "Japanese with Dad",
       "handle": "@Daddy.nihongo",
       "subs": 0,
-      "note": ""
+      "note": "",
+      "views": null,
+      "watch_hours": null
     },
     {
       "name": "TwistDose",
       "handle": "",
       "subs": 0,
-      "note": ""
+      "note": "",
+      "views": null,
+      "watch_hours": null
     },
     {
       "name": "話泥棒",
       "handle": "",
       "subs": 0,
-      "note": ""
+      "note": "",
+      "views": null,
+      "watch_hours": null
     }
   ],
   "agents": [
