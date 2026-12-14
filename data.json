@@ -4,7 +4,7 @@
       "name": "뮤즈",
       "icon": "M",
       "remaining": 58,
-      "reset": "D-1 리셋",
+      "reset": "오늘 리셋",
       "reset_date": "2026-12-15",
       "color": "#8b7bff",
       "used": 42,
@@ -17,7 +17,7 @@
       "name": "클로드",
       "icon": "✳",
       "remaining": 94,
-      "reset": "D-5 리셋",
+      "reset": "D-4 리셋",
       "reset_date": "2026-12-19",
       "color": "#e07856",
       "used": 6,
@@ -31,7 +31,7 @@
       "name": "제미나이",
       "icon": "✦",
       "remaining": 100,
-      "reset": "D-1 리셋",
+      "reset": "오늘 리셋",
       "reset_date": "2026-12-15",
       "color": "#4a90e2",
       "used": 0,
@@ -44,7 +44,7 @@
       "name": "지피티",
       "icon": "◎",
       "remaining": 95,
-      "reset": "D-5 리셋",
+      "reset": "D-4 리셋",
       "reset_date": "2026-12-19",
       "color": "#10a37f",
       "used": 5,
@@ -57,12 +57,12 @@
     {
       "name": "피클 1",
       "icon": "P",
-      "remaining": 0,
-      "reset": "새벽 4시 리셋",
+      "remaining": null,
+      "reset": "확인 필요",
       "color": "#f2c94c",
-      "used": 100,
+      "used": null,
       "lines": [
-        "일일 100% 사용",
+        "확인 필요",
         "한도 2배 ~12/16"
       ],
       "reset_text": "매일 새벽 4시 리셋"
@@ -88,14 +88,14 @@
       "views_label": "30일 조회"
     },
     "threads": {
-      "change": "-64%",
+      "change": "-72%",
       "followers": 58,
-      "views": "9",
+      "views": "7",
       "views_label": "7일 조회"
     },
     "username": "hoho__0907"
   },
-  "updated_at": "2026-12-14T22:31:22+09:00",
+  "updated_at": "2026-12-15T01:31:10+09:00",
   "youtube": [
     {
       "name": "썰도둑",
