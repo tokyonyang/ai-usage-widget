@@ -16,10 +16,15 @@ const FALLBACK = {
     { name: "피클 2", icon: "P", remaining: null, reset: "확인 필요" }
   ],
   youtube: [
-    { name: "썰도둑", handle: "", subs: 8, note: "메인 채널" },
-    { name: "goodday100news", handle: "", subs: 4, note: "" },
+    { name: "썰도둑", handle: "", subs: 8, note: "메인" },
+    { name: "아빠표 일본어", handle: "@appa.nihongo", subs: 2, note: "" },
+    { name: "오티티라노", handle: "", subs: 2, note: "" },
     { name: "온플", handle: "@onplkr", subs: 1, note: "ASMR" },
-    { name: "아이체험로그", handle: "@childlog_kr", subs: 0, note: "쇼츠 매일 발행" }
+    { name: "아이체험로그", handle: "@childlog_kr", subs: 0, note: "" },
+    { name: "Japanese with Dad", handle: "@Daddy.nihongo", subs: 0, note: "" },
+    { name: "TwistDose", handle: "", subs: 0, note: "" },
+    { name: "話泥棒", handle: "", subs: 0, note: "" },
+    { name: "kshhji", handle: "", subs: 0, note: "" }
   ],
   social: {
     username: "hoho__0907",
@@ -225,24 +230,28 @@ function youtubeWidget(data) {
   const total = data.youtube.reduce((a, c) => a + (c.subs || 0), 0);
   header(w, `유튜브 채널 · 구독자 합계 ${total}명`, data.updated_at);
   w.addSpacer(10);
-  data.youtube.forEach((c, i) => {
-    const row = w.addStack();
-    row.layoutHorizontally();
-    row.centerAlignContent();
-    const name = row.addText(c.name);
-    name.font = Font.boldSystemFont(15);
-    name.textColor = WHITE;
-    if (c.note) {
-      row.addSpacer(6);
-      const note = row.addText(c.note);
-      note.font = Font.systemFont(11);
-      note.textColor = DIM;
-    }
-    row.addSpacer();
-    const subs = row.addText(`${Number(c.subs).toLocaleString("ko-KR")}명`);
-    subs.font = Font.boldSystemFont(17);
-    subs.textColor = i === 0 ? YELLOW : WHITE;
-    if (i < data.youtube.length - 1) w.addSpacer(9);
+  const cols = w.addStack();
+  cols.layoutHorizontally();
+  cols.topAlignContent();
+  const half = Math.ceil(data.youtube.length / 2);
+  [data.youtube.slice(0, half), data.youtube.slice(half)].forEach((list, ci) => {
+    const col = cols.addStack();
+    col.layoutVertically();
+    list.forEach((c, i) => {
+      const row = col.addStack();
+      row.layoutHorizontally();
+      row.centerAlignContent();
+      const name = row.addText(c.name);
+      name.font = Font.boldSystemFont(13);
+      name.textColor = WHITE;
+      name.lineLimit = 1;
+      row.addSpacer();
+      const subs = row.addText(`${Number(c.subs).toLocaleString("ko-KR")}명`);
+      subs.font = Font.boldSystemFont(14);
+      subs.textColor = c.subs > 0 ? WHITE : DIM;
+      if (i < list.length - 1) col.addSpacer(8);
+    });
+    if (ci === 0) cols.addSpacer(18);
   });
   return w;
 }
