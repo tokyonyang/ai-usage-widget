@@ -3,6 +3,7 @@
 // 가운데 큰 숫자: Muse는 주간 %, Claude·GPT는 5시간 %.
 // 데이터는 비공개 저장소 ai-usage-widget의 data.json을 읽는다 (5분마다 재확인).
 // 직접 입력한 값은 키체인에 저장되고, 자동 확인이 실패해도 지워지지 않는다.
+// 자동값으로 돌아가려면 앱 실행 메뉴에서 "자동값으로 되돌리기"를 누른다.
 // 앱에서 실행하면 직접 입력 메뉴가 뜬다. 비밀값은 보안 입력창으로만 받는다.
 const REPO = "tokyonyang/ai-usage-widget";
 const TOKEN_KEY = "github_widget_token";
@@ -46,7 +47,7 @@ async function fetchQuota() {
   const token = await getToken();
   if (!token) return null;
   try {
-    const req = new Request(`https://api.github.com/repos/${REPO}/contents/data.json?t=${Date.now()}`);
+    const req = new Request(`https://raw.githubusercontent.com/${REPO}/main/data.json?t=${Date.now()}`);
     req.timeoutInterval = 10;
     req.headers = {
       "Authorization": `Bearer ${token}`,
@@ -62,6 +63,9 @@ async function fetchQuota() {
     const pick = (q, mainLineIdx) => {
       if (!q) return null;
       const lines = (q.lines || []).slice(0, 2);
+      if (lines.length < 2 && q.reset_text) {
+        lines.push(q.reset_text.replace("오전 ", "").replace("오후 ", ""));
+      }
       let main = null;
       const m = lines[mainLineIdx] && lines[mainLineIdx].match(/(\d+)%/);
       if (m) main = Number(m[1]);
@@ -153,43 +157,57 @@ async function manualInput() {
   };
   const manual = manualValues();
   const c5 = num(0), cw = num(1), g5 = num(2), gw = num(3);
+  const prevPct = (entry, idx) => {
+    const m = entry && entry.lines && entry.lines[idx] && entry.lines[idx].match(/(\d+)%/);
+    return m ? Number(m[1]) : null;
+  };
   if (c5 !== null || cw !== null) {
+    const five = c5 !== null ? c5 : prevPct(manual.claude, 0);
+    const week = cw !== null ? cw : prevPct(manual.claude, 1);
     manual.claude = {
-      main: c5 !== null ? c5 : (manual.claude ? manual.claude.main : null),
-      lines: [`5h ${c5 !== null ? c5 : "?"}%`, `주간 ${cw !== null ? cw : "?"}%`]
+      main: five,
+      lines: [`5h ${five !== null ? five : "?"}%`, `주간 ${week !== null ? week : "?"}%`]
     };
   }
   if (g5 !== null || gw !== null) {
+    const five = g5 !== null ? g5 : prevPct(manual.gpt, 0);
+    const week = gw !== null ? gw : prevPct(manual.gpt, 1);
     manual.gpt = {
-      main: g5 !== null ? g5 : (manual.gpt ? manual.gpt.main : null),
-      lines: [`5h ${g5 !== null ? g5 : "?"}%`, `주간 ${gw !== null ? gw : "?"}%`]
+      main: five,
+      lines: [`5h ${five !== null ? five : "?"}%`, `주간 ${week !== null ? week : "?"}%`]
     };
   }
   Keychain.set(MANUAL_KEY, JSON.stringify(manual));
 }
 
 const values = await loadValues();
-const widget = new ListWidget();
-widget.backgroundColor = BEIGE;
-widget.setPadding(12, 14, 10, 14);
-widget.refreshAfterDate = new Date(Date.now() + 5 * 60 * 1000);
-const row = widget.addStack();
-row.layoutHorizontally();
-row.topAlignContent();
-column(row, "Muse", values.muse);
-row.addSpacer();
-column(row, "Claude", values.claude);
-row.addSpacer();
-column(row, "GPT", values.gpt);
-Script.setWidget(widget);
+function buildWidget(bg) {
+  const w = new ListWidget();
+  w.backgroundColor = bg;
+  w.setPadding(12, 14, 10, 14);
+  w.refreshAfterDate = new Date(Date.now() + 5 * 60 * 1000);
+  const row = w.addStack();
+  row.layoutHorizontally();
+  row.topAlignContent();
+  column(row, "Muse", values.muse);
+  row.addSpacer();
+  column(row, "Claude", values.claude);
+  row.addSpacer();
+  column(row, "GPT", values.gpt);
+  return w;
+}
+Script.setWidget(buildWidget(BEIGE));
 if (config.runsInApp) {
   const menu = new Alert();
   menu.title = "AI 사용량";
   menu.addAction("미리보기");
   menu.addAction("직접 입력");
+  menu.addAction("자동값으로 되돌리기");
   menu.addCancelAction("닫기");
   const choice = await menu.presentSheet();
-  if (choice === 0) await widget.presentMedium();
+  // 눌렀을 때 나오는 페이지는 흰색 배경
+  if (choice === 0) await buildWidget(Color.white()).presentMedium();
   else if (choice === 1) await manualInput();
+  else if (choice === 2 && Keychain.contains(MANUAL_KEY)) Keychain.remove(MANUAL_KEY);
 }
 Script.complete();
