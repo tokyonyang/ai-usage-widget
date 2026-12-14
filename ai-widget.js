@@ -24,7 +24,6 @@ const FALLBACK = {
     { name: "Japanese with Dad", handle: "@Daddy.nihongo", subs: 0, note: "" },
     { name: "TwistDose", handle: "", subs: 0, note: "" },
     { name: "話泥棒", handle: "", subs: 0, note: "" },
-    { name: "kshhji", handle: "", subs: 0, note: "" }
   ],
   social: {
     username: "hoho__0907",
