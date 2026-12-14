@@ -58,7 +58,7 @@ async function getToken(force) {
 }
 
 async function fetchData(token) {
-  const req = new Request(`https://api.github.com/repos/${REPO}/contents/data.json?t=${Date.now()}`);
+  const req = new Request(`https://raw.githubusercontent.com/${REPO}/main/data.json?t=${Date.now()}`);
   req.timeoutInterval = 10;
   req.headers = {
     "Authorization": `Bearer ${token}`,
