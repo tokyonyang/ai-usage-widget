@@ -1,0 +1,258 @@
+// AI 남은 한도 + 소셜 위젯 (Scriptable)
+// 위젯 파라미터: quota = AI 한도, youtube = 유튜브 채널, social = 스레드·인스타
+// 비공개 GitHub 저장소의 data.json을 읽는다.
+// 토큰은 Scriptable 키체인에만 저장되고, 처음 앱에서 실행할 때 한 번 입력한다.
+const REPO = "tokyonyang/ai-usage-widget";
+const KEYCHAIN_KEY = "github_widget_token";
+
+const FALLBACK = {
+  updated_at: "2026-12-14T10:37:00+09:00",
+  quota: [
+    { name: "뮤즈", icon: "M", remaining: 63, reset: "D-1 리셋" },
+    { name: "클로드", icon: "✳", remaining: 94, reset: "D-5 리셋" },
+    { name: "제미나이", icon: "✦", remaining: 100, reset: "D-1 리셋" },
+    { name: "지피티", icon: "◎", remaining: 95, reset: "D-5 리셋" },
+    { name: "피클 1", icon: "P", remaining: 55, reset: "새벽 4시 리셋" },
+    { name: "피클 2", icon: "P", remaining: null, reset: "확인 필요" }
+  ],
+  youtube: [
+    { name: "썰도둑", handle: "", subs: 8, note: "메인 채널" },
+    { name: "goodday100news", handle: "", subs: 4, note: "" },
+    { name: "온플", handle: "@onplkr", subs: 1, note: "ASMR" },
+    { name: "아이체험로그", handle: "@childlog_kr", subs: 0, note: "쇼츠 매일 발행" }
+  ],
+  social: {
+    username: "hoho__0907",
+    threads: { followers: 58, views_label: "7일 조회", views: "9", change: "-64%" },
+    instagram: { followers: 302, views_label: "30일 조회", views: "확인 불가", change: "" }
+  }
+};
+
+const BG = new Color("#06281d");
+const WHITE = new Color("#ffffff");
+const DIM = new Color("#b9c8bf");
+const FAINT = new Color("#5f7a6c");
+const YELLOW = new Color("#f5e216");
+
+async function getToken() {
+  if (Keychain.contains(KEYCHAIN_KEY)) return Keychain.get(KEYCHAIN_KEY);
+  if (!config.runsInApp) return null;
+  const alert = new Alert();
+  alert.title = "GitHub 토큰 입력";
+  alert.message = "ai-usage-widget 저장소 읽기 전용 토큰을 붙여넣어줘. 토큰은 이 아이폰 키체인에만 저장돼.";
+  alert.addSecureTextField("토큰");
+  alert.addAction("저장");
+  alert.addCancelAction("취소");
+  const idx = await alert.presentAlert();
+  if (idx !== 0) return null;
+  const token = alert.textFieldValue(0).trim();
+  if (!token) return null;
+  Keychain.set(KEYCHAIN_KEY, token);
+  return token;
+}
+
+async function loadData() {
+  try {
+    const token = await getToken();
+    if (!token) return FALLBACK;
+    const req = new Request(`https://api.github.com/repos/${REPO}/contents/data.json?t=${Date.now()}`);
+    req.timeoutInterval = 10;
+    req.headers = {
+      "Authorization": `Bearer ${token}`,
+      "Accept": "application/vnd.github.raw+json",
+      "X-GitHub-Api-Version": "2022-11-28"
+    };
+    return await req.loadJSON();
+  } catch (e) {
+    return FALLBACK;
+  }
+}
+
+function timeLabel(iso) {
+  const d = new Date(iso);
+  const h = d.getHours();
+  const ampm = h < 12 ? "오전" : "오후";
+  const hh = h % 12 === 0 ? 12 : h % 12;
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  return `${ampm} ${hh}:${mm} 기준`;
+}
+
+function ringImage(pct, icon, accent) {
+  const size = 132;
+  const ctx = new DrawContext();
+  ctx.size = new Size(size, size);
+  ctx.opaque = false;
+  ctx.respectScreenScale = true;
+  const center = new Point(size / 2, size / 2);
+  const radius = 56;
+
+  // 바탕 링
+  const base = new Path();
+  base.addArc(center, radius, 0, Math.PI * 2, true);
+  ctx.setStrokeColor(new Color("#27473a"));
+  ctx.setLineWidth(9);
+  ctx.addPath(base);
+  ctx.strokePath();
+
+  // 남은 비율 링 (위에서 시계 방향)
+  if (pct !== null && pct !== undefined) {
+    const arc = new Path();
+    const start = -Math.PI / 2;
+    arc.addArc(center, radius, start, start + Math.PI * 2 * (pct / 100), true);
+    ctx.setStrokeColor(accent ? YELLOW : WHITE);
+    ctx.setLineWidth(9);
+    ctx.addPath(arc);
+    ctx.strokePath();
+  }
+
+  ctx.setFont(Font.boldSystemFont(44));
+  ctx.setTextColor(pct === null || pct === undefined ? FAINT : WHITE);
+  ctx.setTextAlignedCenter();
+  ctx.drawTextInRect(icon, new Rect(0, size / 2 - 30, size, 60));
+  return ctx.getImage();
+}
+
+function header(w, title, updatedAt) {
+  const row = w.addStack();
+  row.layoutHorizontally();
+  row.centerAlignContent();
+  const t = row.addText(title);
+  t.font = Font.boldSystemFont(15);
+  t.textColor = WHITE;
+  row.addSpacer();
+  const u = row.addText(timeLabel(updatedAt));
+  u.font = Font.systemFont(11);
+  u.textColor = DIM;
+}
+
+function quotaWidget(data) {
+  const w = new ListWidget();
+  w.backgroundColor = BG;
+  w.setPadding(14, 16, 12, 16);
+  header(w, "남은 한도", data.updated_at);
+  w.addSpacer(10);
+
+  const row = w.addStack();
+  row.layoutHorizontally();
+  row.topAlignContent();
+
+  data.quota.forEach((q, i) => {
+    const col = row.addStack();
+    col.layoutVertically();
+    col.centerAlignContent();
+
+    const img = col.addImage(ringImage(q.remaining, q.icon, i === 0));
+    img.imageSize = new Size(44, 44);
+    img.centerAlignImage();
+    col.addSpacer(4);
+
+    const pctRow = col.addStack();
+    pctRow.layoutHorizontally();
+    pctRow.centerAlignContent();
+    const pct = pctRow.addText(q.remaining === null || q.remaining === undefined ? "—" : String(q.remaining));
+    pct.font = Font.boldSystemFont(19);
+    pct.textColor = i === 0 ? YELLOW : WHITE;
+    if (q.remaining !== null && q.remaining !== undefined) {
+      const sign = pctRow.addText("%");
+      sign.font = Font.systemFont(12);
+      sign.textColor = DIM;
+    }
+    col.addSpacer(2);
+
+    const name = col.addText(q.name);
+    name.font = Font.boldSystemFont(11);
+    name.textColor = WHITE;
+    name.centerAlignText();
+    col.addSpacer(2);
+
+    const reset = col.addText(q.reset);
+    reset.font = Font.systemFont(10);
+    reset.textColor = DIM;
+    reset.centerAlignText();
+
+    if (i < data.quota.length - 1) row.addSpacer();
+  });
+  return w;
+}
+
+function socialColumn(parent, title, s) {
+  const col = parent.addStack();
+  col.layoutVertically();
+  const t = col.addText(title);
+  t.font = Font.boldSystemFont(16);
+  t.textColor = WHITE;
+  col.addSpacer(8);
+  const numRow = col.addStack();
+  numRow.layoutHorizontally();
+  numRow.bottomAlignContent();
+  const num = numRow.addText(Number(s.followers).toLocaleString("ko-KR"));
+  num.font = Font.boldSystemFont(38);
+  num.textColor = WHITE;
+  numRow.addSpacer(5);
+  const unit = numRow.addText("팔로워");
+  unit.font = Font.systemFont(12);
+  unit.textColor = DIM;
+  col.addSpacer(8);
+  const sub = col.addText(`${s.views_label}  ${s.views}${s.change ? "  " + s.change : ""}`);
+  sub.font = Font.systemFont(12);
+  sub.textColor = DIM;
+  return col;
+}
+
+function socialWidget(data) {
+  const w = new ListWidget();
+  w.backgroundColor = BG;
+  w.setPadding(14, 16, 12, 16);
+  header(w, data.social.username, data.updated_at);
+  w.addSpacer(12);
+  const row = w.addStack();
+  row.layoutHorizontally();
+  row.topAlignContent();
+  socialColumn(row, "@  스레드", data.social.threads);
+  row.addSpacer();
+  const divider = row.addStack();
+  divider.backgroundColor = new Color("#27473a");
+  divider.size = new Size(1, 92);
+  row.addSpacer();
+  socialColumn(row, "◎  인스타", data.social.instagram);
+  return w;
+}
+
+function youtubeWidget(data) {
+  const w = new ListWidget();
+  w.backgroundColor = BG;
+  w.setPadding(14, 16, 12, 16);
+  const total = data.youtube.reduce((a, c) => a + (c.subs || 0), 0);
+  header(w, `유튜브 채널 · 구독자 합계 ${total}명`, data.updated_at);
+  w.addSpacer(10);
+  data.youtube.forEach((c, i) => {
+    const row = w.addStack();
+    row.layoutHorizontally();
+    row.centerAlignContent();
+    const name = row.addText(c.name);
+    name.font = Font.boldSystemFont(15);
+    name.textColor = WHITE;
+    if (c.note) {
+      row.addSpacer(6);
+      const note = row.addText(c.note);
+      note.font = Font.systemFont(11);
+      note.textColor = DIM;
+    }
+    row.addSpacer();
+    const subs = row.addText(`${Number(c.subs).toLocaleString("ko-KR")}명`);
+    subs.font = Font.boldSystemFont(17);
+    subs.textColor = i === 0 ? YELLOW : WHITE;
+    if (i < data.youtube.length - 1) w.addSpacer(9);
+  });
+  return w;
+}
+
+const data = await loadData();
+const kind = (args.widgetParameter || "quota").trim().toLowerCase();
+const widget = kind === "social" ? socialWidget(data) : kind === "youtube" ? youtubeWidget(data) : quotaWidget(data);
+widget.refreshAfterDate = new Date(Date.now() + 30 * 60 * 1000);
+Script.setWidget(widget);
+if (config.runsInApp) {
+  await widget.presentMedium();
+}
+Script.complete();
