@@ -32,11 +32,11 @@ const FALLBACK = {
   }
 };
 
-const BG = new Color("#06281d");
-const WHITE = new Color("#ffffff");
-const DIM = new Color("#b9c8bf");
-const FAINT = new Color("#5f7a6c");
-const YELLOW = new Color("#f5e216");
+const BG = new Color("#f3efe7");
+const WHITE = new Color("#2e3a34");
+const DIM = new Color("#71827a");
+const FAINT = new Color("#a9bcb1");
+const YELLOW = new Color("#d9a441");
 
 async function getToken(force) {
   if (!force && Keychain.contains(KEYCHAIN_KEY)) return Keychain.get(KEYCHAIN_KEY);
@@ -118,7 +118,7 @@ function ringImage(pct, icon, accent, colorHex) {
 
   // 바탕 링 (Scriptable Path에는 addArc가 없어 작은 선분들로 그린다)
   const base = arcPath(center, radius, 0, Math.PI * 2);
-  ctx.setStrokeColor(new Color("#27473a"));
+  ctx.setStrokeColor(new Color("#e3ddd0"));
   ctx.setLineWidth(9);
   ctx.addPath(base);
   ctx.strokePath();
@@ -140,6 +140,15 @@ function ringImage(pct, icon, accent, colorHex) {
   return ctx.getImage();
 }
 
+function applyPastel(w) {
+  const g = new LinearGradient();
+  g.colors = [new Color("#f7f3ea"), new Color("#e9f2ec"), new Color("#eef0f7")];
+  g.locations = [0, 0.55, 1];
+  w.backgroundGradient = g;
+  // 위젯을 탭하면 스크립트가 다시 실행되며 최신 데이터를 읽는다 (새로고침)
+  w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
+}
+
 function header(w, title, updatedAt) {
   const row = w.addStack();
   row.layoutHorizontally();
@@ -155,7 +164,7 @@ function header(w, title, updatedAt) {
 
 function quotaWidget(data) {
   const w = new ListWidget();
-  w.backgroundColor = BG;
+  applyPastel(w);
   w.setPadding(14, 16, 12, 16);
   header(w, "남은 한도", data.updated_at);
   w.addSpacer(10);
@@ -212,7 +221,7 @@ function quotaWidget(data) {
 
 function quotaDetailWidget(data) {
   const w = new ListWidget();
-  w.backgroundColor = BG;
+  applyPastel(w);
   w.setPadding(16, 18, 14, 18);
   header(w, "AI 사용량", data.updated_at);
   for (let r = 0; r < 2; r++) {
@@ -253,7 +262,7 @@ function quotaDetailWidget(data) {
 
 function agentsWidget(data) {
   const w = new ListWidget();
-  w.backgroundColor = BG;
+  applyPastel(w);
   w.setPadding(16, 18, 14, 18);
   header(w, "AI 작업 현황", data.updated_at);
   (data.agents || []).forEach(a => {
@@ -310,7 +319,7 @@ function socialColumn(parent, title, s) {
 
 function socialWidget(data) {
   const w = new ListWidget();
-  w.backgroundColor = BG;
+  applyPastel(w);
   w.setPadding(14, 16, 12, 16);
   header(w, data.social.username, data.updated_at);
   w.addSpacer(12);
@@ -320,7 +329,7 @@ function socialWidget(data) {
   socialColumn(row, "@  스레드", data.social.threads);
   row.addSpacer();
   const divider = row.addStack();
-  divider.backgroundColor = new Color("#27473a");
+  divider.backgroundColor = new Color("#e3ddd0");
   divider.size = new Size(1, 92);
   row.addSpacer();
   socialColumn(row, "◎  인스타", data.social.instagram);
@@ -329,7 +338,7 @@ function socialWidget(data) {
 
 function youtubeWidget(data) {
   const w = new ListWidget();
-  w.backgroundColor = BG;
+  applyPastel(w);
   w.setPadding(14, 16, 12, 16);
   const total = data.youtube.reduce((a, c) => a + (c.subs || 0), 0);
   header(w, `유튜브 채널 · 구독자 합계 ${total}명`, data.updated_at);
@@ -366,6 +375,7 @@ const widget = kind === "agents" ? agentsWidget(data) : kind === "social" ? soci
 widget.refreshAfterDate = new Date(Date.now() + 30 * 60 * 1000);
 Script.setWidget(widget);
 if (config.runsInApp) {
-  await widget.presentMedium();
+  if (kind === "agents" || kind === "quota") await widget.presentLarge();
+  else await widget.presentMedium();
 }
 Script.complete();
