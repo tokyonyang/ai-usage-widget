@@ -38,12 +38,14 @@ const DIM = new Color("#b9c8bf");
 const FAINT = new Color("#5f7a6c");
 const YELLOW = new Color("#f5e216");
 
-async function getToken() {
-  if (Keychain.contains(KEYCHAIN_KEY)) return Keychain.get(KEYCHAIN_KEY);
+async function getToken(force) {
+  if (!force && Keychain.contains(KEYCHAIN_KEY)) return Keychain.get(KEYCHAIN_KEY);
   if (!config.runsInApp) return null;
   const alert = new Alert();
   alert.title = "GitHub 토큰 입력";
-  alert.message = "ai-usage-widget 저장소 읽기 전용 토큰을 붙여넣어줘. 토큰은 이 아이폰 키체인에만 저장돼.";
+  alert.message = force
+    ? "저장된 토큰으로 데이터를 읽지 못했어. 읽기 전용 토큰을 다시 붙여넣어줘. 토큰은 이 아이폰 키체인에만 저장돼."
+    : "ai-usage-widget 저장소 읽기 전용 토큰을 붙여넣어줘. 토큰은 이 아이폰 키체인에만 저장돼.";
   alert.addSecureTextField("토큰");
   alert.addAction("저장");
   alert.addCancelAction("취소");
@@ -55,18 +57,31 @@ async function getToken() {
   return token;
 }
 
+async function fetchData(token) {
+  const req = new Request(`https://api.github.com/repos/${REPO}/contents/data.json?t=${Date.now()}`);
+  req.timeoutInterval = 10;
+  req.headers = {
+    "Authorization": `Bearer ${token}`,
+    "Accept": "application/vnd.github.raw+json",
+    "X-GitHub-Api-Version": "2022-11-28"
+  };
+  const body = await req.loadString();
+  if (!req.response || req.response.statusCode !== 200) return null;
+  const data = JSON.parse(body);
+  return data && Array.isArray(data.quota) && Array.isArray(data.youtube) ? data : null;
+}
+
 async function loadData() {
   try {
-    const token = await getToken();
+    const token = await getToken(false);
     if (!token) return FALLBACK;
-    const req = new Request(`https://api.github.com/repos/${REPO}/contents/data.json?t=${Date.now()}`);
-    req.timeoutInterval = 10;
-    req.headers = {
-      "Authorization": `Bearer ${token}`,
-      "Accept": "application/vnd.github.raw+json",
-      "X-GitHub-Api-Version": "2022-11-28"
-    };
-    return await req.loadJSON();
+    const data = await fetchData(token);
+    if (data) return data;
+    // 토큰을 잘못 넣었거나 만료됐으면, 앱에서 실행했을 때 한 번 다시 입력받는다.
+    if (!config.runsInApp) return FALLBACK;
+    const retryToken = await getToken(true);
+    if (!retryToken) return FALLBACK;
+    return (await fetchData(retryToken)) || FALLBACK;
   } catch (e) {
     return FALLBACK;
   }
@@ -81,6 +96,17 @@ function timeLabel(iso) {
   return `${ampm} ${hh}:${mm} 기준`;
 }
 
+function arcPath(center, radius, start, end) {
+  const path = new Path();
+  const steps = Math.max(2, Math.ceil(Math.abs(end - start) / (Math.PI / 90)));
+  for (let i = 0; i <= steps; i++) {
+    const a = start + (end - start) * (i / steps);
+    const pt = new Point(center.x + radius * Math.cos(a), center.y + radius * Math.sin(a));
+    if (i === 0) path.move(pt); else path.addLine(pt);
+  }
+  return path;
+}
+
 function ringImage(pct, icon, accent) {
   const size = 132;
   const ctx = new DrawContext();
@@ -90,9 +116,8 @@ function ringImage(pct, icon, accent) {
   const center = new Point(size / 2, size / 2);
   const radius = 56;
 
-  // 바탕 링
-  const base = new Path();
-  base.addArc(center, radius, 0, Math.PI * 2, true);
+  // 바탕 링 (Scriptable Path에는 addArc가 없어 작은 선분들로 그린다)
+  const base = arcPath(center, radius, 0, Math.PI * 2);
   ctx.setStrokeColor(new Color("#27473a"));
   ctx.setLineWidth(9);
   ctx.addPath(base);
@@ -100,9 +125,8 @@ function ringImage(pct, icon, accent) {
 
   // 남은 비율 링 (위에서 시계 방향)
   if (pct !== null && pct !== undefined) {
-    const arc = new Path();
     const start = -Math.PI / 2;
-    arc.addArc(center, radius, start, start + Math.PI * 2 * (pct / 100), true);
+    const arc = arcPath(center, radius, start, start + Math.PI * 2 * (pct / 100));
     ctx.setStrokeColor(accent ? YELLOW : WHITE);
     ctx.setLineWidth(9);
     ctx.addPath(arc);
