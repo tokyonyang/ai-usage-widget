@@ -4,25 +4,29 @@
       "name": "뮤즈",
       "icon": "M",
       "remaining": 63,
-      "reset": "D-1 리셋"
+      "reset": "D-1 리셋",
+      "reset_date": "2026-12-15"
     },
     {
       "name": "클로드",
       "icon": "✳",
       "remaining": 94,
-      "reset": "D-5 리셋"
+      "reset": "D-5 리셋",
+      "reset_date": "2026-12-19"
     },
     {
       "name": "제미나이",
       "icon": "✦",
       "remaining": 100,
-      "reset": "D-1 리셋"
+      "reset": "D-1 리셋",
+      "reset_date": "2026-12-15"
     },
     {
       "name": "지피티",
       "icon": "◎",
       "remaining": 95,
-      "reset": "D-5 리셋"
+      "reset": "D-5 리셋",
+      "reset_date": "2026-12-19"
     },
     {
       "name": "피클 1",
