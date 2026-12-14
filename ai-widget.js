@@ -170,7 +170,14 @@ function quotaWidget(data) {
     name.centerAlignText();
     col.addSpacer(2);
 
-    const reset = col.addText(q.reset);
+    let resetLabel = q.reset;
+    if (q.reset_date) {
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const target = new Date(q.reset_date + "T00:00:00");
+      const days = Math.round((target - today) / 86400000);
+      resetLabel = days <= 0 ? "오늘 리셋" : `D-${days} 리셋`;
+    }
+    const reset = col.addText(resetLabel);
     reset.font = Font.systemFont(10);
     reset.textColor = DIM;
     reset.centerAlignText();
