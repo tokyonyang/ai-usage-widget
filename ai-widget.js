@@ -107,7 +107,7 @@ function arcPath(center, radius, start, end) {
   return path;
 }
 
-function ringImage(pct, icon, accent) {
+function ringImage(pct, icon, accent, colorHex) {
   const size = 132;
   const ctx = new DrawContext();
   ctx.size = new Size(size, size);
@@ -127,13 +127,13 @@ function ringImage(pct, icon, accent) {
   if (pct !== null && pct !== undefined) {
     const start = -Math.PI / 2;
     const arc = arcPath(center, radius, start, start + Math.PI * 2 * (pct / 100));
-    ctx.setStrokeColor(accent ? YELLOW : WHITE);
+    ctx.setStrokeColor(colorHex ? new Color(colorHex) : (accent ? YELLOW : WHITE));
     ctx.setLineWidth(9);
     ctx.addPath(arc);
     ctx.strokePath();
   }
 
-  ctx.setFont(Font.boldSystemFont(44));
+  ctx.setFont(Font.boldSystemFont(icon.length > 2 ? 34 : 44));
   ctx.setTextColor(pct === null || pct === undefined ? FAINT : WHITE);
   ctx.setTextAlignedCenter();
   ctx.drawTextInRect(icon, new Rect(0, size / 2 - 30, size, 60));
@@ -207,6 +207,47 @@ function quotaWidget(data) {
 
     if (i < data.quota.length - 1) row.addSpacer();
   });
+  return w;
+}
+
+function quotaDetailWidget(data) {
+  const w = new ListWidget();
+  w.backgroundColor = BG;
+  w.setPadding(16, 18, 14, 18);
+  header(w, "AI 사용량", data.updated_at);
+  for (let r = 0; r < 2; r++) {
+    w.addSpacer(14);
+    const row = w.addStack();
+    row.layoutHorizontally();
+    row.topAlignContent();
+    data.quota.slice(r * 3, r * 3 + 3).forEach((q, i) => {
+      const col = row.addStack();
+      col.layoutVertically();
+      col.centerAlignContent();
+      const label = q.used === null || q.used === undefined ? "—" : q.used + "%";
+      const img = col.addImage(ringImage(q.used, label, false, q.color));
+      img.imageSize = new Size(72, 72);
+      img.centerAlignImage();
+      col.addSpacer(5);
+      const name = col.addText(q.name);
+      name.font = Font.boldSystemFont(16);
+      name.textColor = q.color ? new Color(q.color) : WHITE;
+      name.centerAlignText();
+      (q.lines || []).forEach(line => {
+        col.addSpacer(2);
+        const t = col.addText(line);
+        t.font = Font.systemFont(13);
+        t.textColor = WHITE;
+        t.centerAlignText();
+      });
+      col.addSpacer(2);
+      const reset = col.addText(q.reset_text || q.reset || "");
+      reset.font = Font.systemFont(11);
+      reset.textColor = DIM;
+      reset.centerAlignText();
+      if (i < 2) row.addSpacer();
+    });
+  }
   return w;
 }
 
@@ -288,7 +329,7 @@ function youtubeWidget(data) {
 
 const data = await loadData();
 const kind = (args.widgetParameter || "quota").trim().toLowerCase();
-const widget = kind === "social" ? socialWidget(data) : kind === "youtube" ? youtubeWidget(data) : quotaWidget(data);
+const widget = kind === "social" ? socialWidget(data) : kind === "youtube" ? youtubeWidget(data) : (config.widgetFamily === "large" ? quotaDetailWidget(data) : quotaWidget(data));
 widget.refreshAfterDate = new Date(Date.now() + 30 * 60 * 1000);
 Script.setWidget(widget);
 if (config.runsInApp) {
