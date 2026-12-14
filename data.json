@@ -3,13 +3,13 @@
     {
       "name": "뮤즈",
       "icon": "M",
-      "remaining": 59,
+      "remaining": 58,
       "reset": "D-1 리셋",
       "reset_date": "2026-12-15",
       "color": "#8b7bff",
-      "used": 41,
+      "used": 42,
       "lines": [
-        "주간 41% 사용"
+        "주간 42% 사용"
       ],
       "reset_text": "리셋 12/15 오전 9:15"
     },
@@ -95,7 +95,7 @@
     },
     "username": "hoho__0907"
   },
-  "updated_at": "2026-12-14T19:34:30+09:00",
+  "updated_at": "2026-12-14T22:31:22+09:00",
   "youtube": [
     {
       "name": "썰도둑",
