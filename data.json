@@ -58,12 +58,18 @@
       "name": "썰도둑",
       "handle": "",
       "subs": 8,
-      "note": "메인 채널"
+      "note": "메인"
     },
     {
-      "name": "goodday100news",
+      "name": "아빠표 일본어",
+      "handle": "@appa.nihongo",
+      "subs": 2,
+      "note": ""
+    },
+    {
+      "name": "오티티라노",
       "handle": "",
-      "subs": 4,
+      "subs": 2,
       "note": ""
     },
     {
@@ -76,7 +82,31 @@
       "name": "아이체험로그",
       "handle": "@childlog_kr",
       "subs": 0,
-      "note": "쇼츠 매일 발행"
+      "note": ""
+    },
+    {
+      "name": "Japanese with Dad",
+      "handle": "@Daddy.nihongo",
+      "subs": 0,
+      "note": ""
+    },
+    {
+      "name": "TwistDose",
+      "handle": "",
+      "subs": 0,
+      "note": ""
+    },
+    {
+      "name": "話泥棒",
+      "handle": "",
+      "subs": 0,
+      "note": ""
+    },
+    {
+      "name": "kshhji",
+      "handle": "",
+      "subs": 0,
+      "note": ""
     }
   ]
 }
