@@ -3,13 +3,13 @@
     {
       "name": "뮤즈",
       "icon": "M",
-      "remaining": 63,
+      "remaining": 61,
       "reset": "D-1 리셋",
       "reset_date": "2026-12-15",
       "color": "#8b7bff",
-      "used": 37,
+      "used": 39,
       "lines": [
-        "주간 37% 사용"
+        "주간 39% 사용"
       ],
       "reset_text": "리셋 12/15 오전 9:15"
     },
@@ -38,7 +38,7 @@
       "lines": [
         "주간 0% 사용"
       ],
-      "reset_text": "리셋 12/15 오후 4:40"
+      "reset_text": "리셋 12/15 오전 10:34"
     },
     {
       "name": "지피티",
@@ -95,7 +95,7 @@
     },
     "username": "hoho__0907"
   },
-  "updated_at": "2026-12-14T10:56:49+09:00",
+  "updated_at": "2026-12-14T15:50:29+09:00",
   "youtube": [
     {
       "name": "썰도둑",
@@ -150,32 +150,32 @@
     {
       "name": "뮤즈",
       "status": "작업 중",
-      "focus": "AI 한도 위젯 제작·설치 지원",
-      "updated": "12/14"
+      "focus": "GitHub 비공개 저장소(tokyonyang/Ai_Agent) 연결 및 muse.json 첫 업데이트",
+      "updated": "12/10 15:46"
     },
     {
       "name": "피클",
       "status": "작업 중",
-      "focus": "월드 스크린 노트 20편 + 오티티라노 쇼츠 발행",
+      "focus": "월드 스크린 노트 20편 + 오티티라노 쇼츠 발행 및 09:00 아빠표 일본어 변주 3편 업로드 재시도",
       "updated": "12/14 07:45"
     },
     {
       "name": "클로드",
       "status": "대기",
       "focus": "연동 대기 중",
-      "updated": "12/10"
+      "updated": "12/10 15:40"
     },
     {
       "name": "지피티",
       "status": "대기",
       "focus": "작업 지시 대기 중",
-      "updated": "12/10"
+      "updated": "12/10 16:31"
     },
     {
       "name": "제미나이",
       "status": "대기",
       "focus": "연동 대기 중",
-      "updated": "12/10"
+      "updated": "12/10 15:40"
     }
   ]
 }
